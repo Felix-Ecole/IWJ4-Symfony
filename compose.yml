@@ -1,0 +1,58 @@
+# AgoraVote - Docker stack isolée (FrankenPHP HTTP/HTTPS + PostgreSQL)
+name: agoravote
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: agoravote-app
+    restart: unless-stopped
+    ports:
+      - "${AGORAVOTE_HTTP_PORT:-80}:80"
+      - "${AGORAVOTE_HTTPS_PORT:-443}:443"
+      - "${AGORAVOTE_HTTPS_PORT:-443}:443/udp"
+    environment:
+      APP_ENV: "${APP_ENV:-dev}"
+      APP_SECRET: "${APP_SECRET:-agoravote_dev_secret_change_me_in_prod}"
+      DATABASE_URL: "postgresql://agoravote:agoravote@database:5432/agoravote?serverVersion=16&charset=utf8"
+    volumes:
+      - .:/app
+      - agoravote_vendor:/app/vendor
+      - agoravote_var:/app/var
+      - agoravote_caddy_data:/data
+      - agoravote_caddy_config:/config
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - agoravote_net
+
+  database:
+    image: postgres:16-alpine
+    container_name: agoravote-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agoravote
+      POSTGRES_USER: agoravote
+      POSTGRES_PASSWORD: agoravote
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agoravote -d agoravote"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - agoravote_db_data:/var/lib/postgresql/data
+    networks:
+      - agoravote_net
+
+volumes:
+  agoravote_db_data:
+  agoravote_vendor:
+  agoravote_var:
+  agoravote_caddy_data:
+  agoravote_caddy_config:
+
+networks:
+  agoravote_net:
+    driver: bridge

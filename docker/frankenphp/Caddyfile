@@ -1,0 +1,16 @@
+{
+	frankenphp
+}
+
+:80 {
+	redir https://{host}{uri} 308
+}
+
+:443 {
+	tls internal {
+		on_demand
+	}
+	root * /app/public
+	encode zstd br gzip
+	php_server
+}

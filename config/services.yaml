@@ -1,0 +1,18 @@
+parameters:
+    thematics_images_directory: '%kernel.project_dir%/public/uploads/thematics'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\FileUploader:
+        arguments:
+            $targetDirectory: '%thematics_images_directory%'
