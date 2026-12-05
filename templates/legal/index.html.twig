@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mentions légales &amp; Confidentialité (RGPD) — AgoraVote{% endblock %}
+
+{% block body %}
+<main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 md:py-12 space-y-8">
+	<div class="pb-6 border-b border-outline-variant">
+		<h1 class="font-display-lg-mobile sm:font-display-lg text-display-lg-mobile sm:text-display-lg text-on-background">
+			Mentions légales &amp; Confidentialité (RGPD)
+		</h1>
+		<p class="mt-2 font-body-lg text-body-lg text-on-surface-variant">
+			Informations réglementaires et engagements de protection des données personnelles sur la plateforme citoyenne AgoraVote.
+		</p>
+	</div>
+
+	<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 space-y-4">
+		<h2 class="font-headline-md text-headline-md text-on-surface">1. Éditeur de la plateforme</h2>
+		<p class="font-body-md text-body-md text-on-surface-variant max-w-[65ch]">
+			La plateforme <strong>AgoraVote</strong> est un espace de consultation citoyenne et de débat démocratique permettant aux utilisateurs inscrits de proposer des thématiques, de participer à la validation communautaire et d'exprimer leurs votes.
+		</p>
+		<p class="font-body-md text-body-md text-on-surface-variant max-w-[65ch]">
+			Contact du responsable de traitement : <a class="text-primary-container underline hover:text-primary" href="mailto:dpo@agoravote.fr">dpo@agoravote.fr</a>.
+		</p>
+	</section>
+
+	<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 space-y-4">
+		<h2 class="font-headline-md text-headline-md text-on-surface">2. Données collectées et finalités (RGPD)</h2>
+		<p class="font-body-md text-body-md text-on-surface-variant max-w-[65ch]">
+			Conformément au Règlement Général sur la Protection des Données (UE 2016/679) et à la loi Informatique et Libertés, nous collectons uniquement les données strictement nécessaires au fonctionnement du service :
+		</p>
+		<ul class="list-disc pl-5 space-y-2 font-body-md text-body-md text-on-surface-variant max-w-[65ch]">
+			<li><strong>Adresse e-mail et nom d'affichage :</strong> authentification, gestion des rôles et attribution de vos contributions.</li>
+			<li><strong>Mot de passe chiffré :</strong> conservé uniquement sous forme de condensat sécurisé (hachage Symfony), jamais en clair.</li>
+			<li><strong>Horodatage du consentement RGPD :</strong> preuve de votre accord explicite lors de l'inscription.</li>
+			<li><strong>Participations (thématiques, votes, commentaires) :</strong> garantit l'unicité de chaque vote et permet sa modification pendant la durée du scrutin.</li>
+		</ul>
+	</section>
+
+	<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 space-y-4">
+		<h2 class="font-headline-md text-headline-md text-on-surface">3. Durée de conservation et droits des utilisateurs</h2>
+		<p class="font-body-md text-body-md text-on-surface-variant max-w-[65ch]">
+			Vos données sont conservées tant que votre compte demeure actif, puis supprimées ou anonymisées sous 30 jours après une demande de clôture.
+		</p>
+		<p class="font-body-md text-body-md text-on-surface-variant max-w-[65ch]">
+			Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et de portabilité de vos données. Pour exercer ces droits, écrivez à <a class="text-primary-container underline hover:text-primary" href="mailto:dpo@agoravote.fr">dpo@agoravote.fr</a>. Vous pouvez également introduire une réclamation auprès de la CNIL.
+		</p>
+	</section>
+
+	<div>
+		<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-primary-container hover:text-primary transition-colors duration-150" href="#">
+			← Retour aux thématiques
+		</a>
+	</div>
+</main>
+{% endblock %}

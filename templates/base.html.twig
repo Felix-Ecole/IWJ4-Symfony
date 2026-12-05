@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	{% include 'components/_head.html.twig' with { page_title: block('title')|default('AgoraVote') } %}
+	{% block stylesheets %}{% endblock %}
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased">
+	{% include 'components/_navbar.html.twig' %}
+
+	<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+		{% include 'components/_flash_messages.html.twig' %}
+	</div>
+
+	{% block body %}{% endblock %}
+
+	{% include 'components/_footer.html.twig' %}
+
+	{% block javascripts %}{% endblock %}
+</body>
+</html>

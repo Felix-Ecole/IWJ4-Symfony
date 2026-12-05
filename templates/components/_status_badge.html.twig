@@ -1,0 +1,32 @@
+{% set variant = variant|default('card') %}
+
+{% if status == 'open' %}
+	{% if variant == 'detail' %}
+		<span class="inline-flex items-center gap-1.5 bg-primary-fixed text-on-primary-fixed font-label-md text-label-md px-2.5 py-1 rounded-full">
+			<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+			Vote ouvert
+		</span>
+	{% elseif variant == 'admin' %}
+		<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-low text-primary border border-outline-variant">
+			open
+		</span>
+	{% else %}
+		<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-primary-fixed text-on-primary-fixed-variant">
+			Ouverte au vote
+		</span>
+	{% endif %}
+{% elseif status == 'validation' %}
+	{% if variant == 'admin' %}
+		<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-tertiary-fixed text-on-tertiary-fixed-variant border border-outline-variant">
+			validation
+		</span>
+	{% else %}
+		<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-tertiary-fixed text-on-tertiary-fixed-variant">
+			En validation communautaire
+		</span>
+	{% endif %}
+{% else %}
+	<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-error-container text-on-error-container">
+		{% if variant == 'admin' %}closed{% else %}Clôturée{% endif %}
+	</span>
+{% endif %}

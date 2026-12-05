@@ -1,0 +1,14 @@
+{% for label, messages in app.flashes %}
+	{% for message in messages %}
+		{% set styles = {
+			'success': 'border-primary bg-primary-fixed text-on-primary-fixed',
+			'error': 'border-error bg-error-container text-on-error-container',
+			'danger': 'border-error bg-error-container text-on-error-container',
+			'warning': 'border-tertiary bg-tertiary-fixed text-on-tertiary-fixed',
+			'info': 'border-outline-variant bg-surface-container-low text-on-surface'
+		}[label]|default('border-outline-variant bg-surface-container-low text-on-surface') %}
+		<div class="mb-3 px-4 py-3 rounded-lg border font-body-md text-body-md flex items-center justify-between gap-3 {{ styles }}" role="status">
+			<span>{{ message }}</span>
+		</div>
+	{% endfor %}
+{% endfor %}

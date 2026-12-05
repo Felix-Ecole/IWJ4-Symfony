@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" fill="none">
+  <rect width="800" height="440" fill="#F8F9FF"/>
+  <rect y="318" width="800" height="122" fill="#EFF4FF"/>
+  <line x1="0" y1="330" x2="800" y2="330" stroke="#777587" stroke-width="4"/>
+  <line x1="0" y1="342" x2="800" y2="342" stroke="#C7C4D8" stroke-width="3"/>
+  <line x1="0" y1="110" x2="800" y2="110" stroke="#C7C4D8" stroke-width="2"/>
+  <path d="M370 156 L400 110 L430 156" stroke="#464555" stroke-width="3"/>
+  <rect x="130" y="156" width="540" height="154" rx="18" fill="#FFFFFF" stroke="#4F46E5" stroke-width="3"/>
+  <rect x="130" y="264" width="540" height="22" fill="#4F46E5"/>
+  <rect x="168" y="182" width="90" height="64" rx="6" fill="#DCE9FF"/>
+  <rect x="278" y="182" width="110" height="64" rx="6" fill="#DCE9FF"/>
+  <rect x="412" y="182" width="110" height="64" rx="6" fill="#DCE9FF"/>
+  <rect x="542" y="182" width="90" height="64" rx="6" fill="#DCE9FF"/>
+  <circle cx="225" cy="316" r="14" fill="#0B1C30"/>
+  <circle cx="330" cy="316" r="14" fill="#0B1C30"/>
+  <circle cx="470" cy="316" r="14" fill="#0B1C30"/>
+  <circle cx="575" cy="316" r="14" fill="#0B1C30"/>
+</svg>

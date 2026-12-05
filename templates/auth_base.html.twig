@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	{% include 'components/_head.html.twig' with { page_title: block('title')|default('AgoraVote') } %}
+	{% block stylesheets %}{% endblock %}
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col justify-between antialiased">
+	<main class="flex-1 flex flex-col items-center justify-center px-4 py-12">
+		<div class="mb-8 text-center">
+			<a class="inline-flex items-center gap-2 text-primary font-headline-md text-headline-md tracking-tight focus:outline-2 focus:outline-primary-container focus:outline-offset-4 rounded-lg" href="#">
+				<span aria-hidden="true" class="material-symbols-outlined text-primary-container">how_to_vote</span>
+				<span>AgoraVote</span>
+			</a>
+		</div>
+
+		<div class="w-full max-w-md mb-4">
+			{% include 'components/_flash_messages.html.twig' %}
+		</div>
+
+		<div class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg sm:p-space-xl">
+			{% block auth_content %}{% endblock %}
+		</div>
+	</main>
+
+	{% include 'components/_footer.html.twig' %}
+
+	{% block javascripts %}{% endblock %}
+</body>
+</html>
