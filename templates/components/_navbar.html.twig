@@ -1,17 +1,90 @@
+{% set current_route = app.request ? app.request.attributes.get('_route') : '' %}
 <header class="sticky top-0 z-30 w-full bg-surface-container-lowest border-b border-outline-variant">
 	<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 sm:px-6 h-16">
 		<div class="flex items-center gap-8">
-			<a class="text-headline-md font-headline-md text-primary font-bold tracking-tight" href="#">
+			<a class="text-headline-md font-headline-md text-primary font-bold tracking-tight" href="{{ path('app_home') }}">
 				AgoraVote
 			</a>
 			<nav aria-label="Navigation principale" class="hidden md:flex items-center gap-6">
-				<a class="text-primary border-b-2 border-primary pb-1 font-label-lg text-label-lg transition-colors duration-150" href="#">
+				<a
+					class="{{ current_route in ['app_home', 'app_thematic_show', 'app_thematic_edit'] ? 'text-primary border-b-2 border-primary pb-1 font-label-lg text-label-lg transition-colors duration-150' : 'text-on-surface-variant font-label-lg text-label-lg hover:text-primary hover:bg-surface-container-low px-2 py-1 rounded-lg transition-colors duration-150' }}"
+					{% if current_route in ['app_home', 'app_thematic_show', 'app_thematic_edit'] %}aria-current="page"{% endif %}
+					href="{{ path('app_home') }}"
+				>
 					Thématiques
 				</a>
+				<a
+					class="{{ current_route == 'app_thematic_new' ? 'text-primary border-b-2 border-primary pb-1 font-label-lg text-label-lg transition-colors duration-150' : 'text-on-surface-variant font-label-lg text-label-lg hover:text-primary hover:bg-surface-container-low px-2 py-1 rounded-lg transition-colors duration-150' }}"
+					{% if current_route == 'app_thematic_new' %}aria-current="page"{% endif %}
+					href="{{ path('app_thematic_new') }}"
+				>
+					Proposer une thématique
+				</a>
+				{% if is_granted('ROLE_ADMIN') %}
+					<a
+						class="{{ current_route starts with 'app_admin' ? 'text-primary border-b-2 border-primary pb-1 font-label-lg text-label-lg transition-colors duration-150' : 'text-on-surface-variant font-label-lg text-label-lg hover:text-primary hover:bg-surface-container-low px-2 py-1 rounded-lg transition-colors duration-150' }}"
+						{% if current_route starts with 'app_admin' %}aria-current="page"{% endif %}
+						href="{{ path('app_admin_dashboard') }}"
+					>
+						Admin
+					</a>
+				{% endif %}
 			</nav>
 		</div>
+
 		<div class="flex items-center gap-2 sm:gap-3">
-			<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary" href="{{ path('app_legal') }}">RGPD</a>
+			{% if app.user %}
+				<span class="hidden sm:inline-flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant bg-surface-container-low border border-outline-variant px-2.5 py-1 rounded-full">
+					<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-primary">person</span>
+					<span>{{ app.user.displayName }}</span>
+				</span>
+				<a class="text-on-surface-variant font-label-lg text-label-lg px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low hover:text-error transition-colors duration-150" href="{{ path('app_logout') }}">
+					Déconnexion
+				</a>
+			{% else %}
+				<a class="text-on-surface-variant font-label-lg text-label-lg px-3 sm:px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low hover:text-primary transition-colors duration-150" href="{{ path('app_login') }}">
+					Connexion
+				</a>
+				<a class="bg-primary-container text-on-primary font-label-lg text-label-lg px-3 sm:px-4 py-2 rounded-lg hover:bg-primary transition-colors duration-150" href="{{ path('app_register') }}">
+					Inscription
+				</a>
+			{% endif %}
+
+			<button
+				aria-controls="mobile-menu"
+				aria-expanded="false"
+				aria-label="Ouvrir le menu de navigation"
+				class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low"
+				id="mobile-menu-toggle"
+				type="button"
+			>
+				<span class="material-symbols-outlined text-[20px]">menu</span>
+			</button>
 		</div>
 	</div>
+
+	<nav aria-label="Navigation mobile" class="hidden md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-2" id="mobile-menu">
+		<a class="block px-3 py-2 rounded-lg font-label-lg text-label-lg {{ current_route == 'app_home' ? 'bg-primary-fixed text-on-primary-fixed' : 'text-on-surface-variant hover:bg-surface-container-low' }}" href="{{ path('app_home') }}">
+			Thématiques
+		</a>
+		<a class="block px-3 py-2 rounded-lg font-label-lg text-label-lg {{ current_route == 'app_thematic_new' ? 'bg-primary-fixed text-on-primary-fixed' : 'text-on-surface-variant hover:bg-surface-container-low' }}" href="{{ path('app_thematic_new') }}">
+			Proposer une thématique
+		</a>
+		{% if is_granted('ROLE_ADMIN') %}
+			<a class="block px-3 py-2 rounded-lg font-label-lg text-label-lg {{ current_route starts with 'app_admin' ? 'bg-primary-fixed text-on-primary-fixed' : 'text-on-surface-variant hover:bg-surface-container-low' }}" href="{{ path('app_admin_dashboard') }}">
+				Admin
+			</a>
+		{% endif %}
+	</nav>
 </header>
+<script>
+	(function () {
+		const toggle = document.getElementById('mobile-menu-toggle');
+		const menu = document.getElementById('mobile-menu');
+		if (!toggle || !menu) return;
+		toggle.addEventListener('click', () => {
+			const isHidden = menu.classList.toggle('hidden');
+			toggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+		});
+	})();
+</script>

@@ -1,0 +1,96 @@
+{% extends 'auth_base.html.twig' %}
+
+{% block title %}Se connecter — AgoraVote{% endblock %}
+
+{% block auth_content %}
+<div class="mb-6">
+	<h1 class="font-headline-lg text-headline-lg text-on-surface">Se connecter</h1>
+	<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+		Accédez à votre espace citoyen pour voter et participer aux débats.
+	</p>
+</div>
+
+{% if error %}
+	<div class="mb-5 p-3.5 rounded-lg border border-error bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">
+		{{ error.messageKey|trans(error.messageData, 'security') }}
+	</div>
+{% endif %}
+
+<form action="{{ path('app_login') }}" class="space-y-5" method="post">
+	<input name="_csrf_token" type="hidden" value="{{ csrf_token('authenticate') }}">
+
+	<div>
+		<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="username">
+			Adresse e-mail
+		</label>
+		<input
+			autocomplete="email"
+			autofocus
+			class="w-full min-h-[44px] px-3.5 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-2 focus:outline-primary-container focus:outline-offset-2 focus:ring-0 transition-colors duration-150"
+			id="username"
+			name="_username"
+			placeholder="citoyen@exemple.fr"
+			required
+			type="email"
+			value="{{ last_username }}"
+		>
+	</div>
+
+	<div>
+		<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="password">
+			Mot de passe
+		</label>
+		<div class="relative">
+			<input
+				autocomplete="current-password"
+				class="w-full min-h-[44px] pl-3.5 pr-11 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-2 focus:outline-primary-container focus:outline-offset-2 focus:ring-0 transition-colors duration-150"
+				id="password"
+				name="_password"
+				placeholder="Votre mot de passe"
+				required
+				type="password"
+			>
+			<button
+				aria-label="Afficher le mot de passe"
+				class="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-lg focus:outline-2 focus:outline-primary-container"
+				id="toggle-password"
+				type="button"
+			>
+				<span class="material-symbols-outlined text-[20px]" id="toggle-icon">visibility</span>
+			</button>
+		</div>
+	</div>
+
+	<div class="pt-2">
+		<button class="w-full min-h-[44px] px-4 py-2.5 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary-container focus:outline-offset-2 transition-colors duration-150 cursor-pointer" type="submit">
+			Se connecter
+		</button>
+	</div>
+</form>
+
+<div class="mt-6 pt-5 border-t border-outline-variant text-center">
+	<p class="font-body-md text-body-md text-on-surface-variant">
+		Pas encore de compte ?
+		<a class="font-label-lg text-label-lg text-primary-container hover:text-primary underline-offset-2 hover:underline transition-colors duration-150 ml-1" href="{{ path('app_register') }}">
+			Créer un compte
+		</a>
+	</p>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+	(function () {
+		const btn = document.getElementById('toggle-password');
+		const input = document.getElementById('password');
+		const icon = document.getElementById('toggle-icon');
+		if (!btn || !input || !icon) return;
+		btn.addEventListener('click', () => {
+			const isPassword = input.type === 'password';
+			input.type = isPassword ? 'text' : 'password';
+			icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+			btn.setAttribute('aria-label', isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+		});
+	})();
+</script>
+{% endblock %}

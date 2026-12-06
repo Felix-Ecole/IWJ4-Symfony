@@ -1,0 +1,101 @@
+{% extends 'auth_base.html.twig' %}
+
+{% block title %}Créer un compte — AgoraVote{% endblock %}
+
+{% block auth_content %}
+<div class="mb-6">
+	<h1 class="font-headline-lg text-headline-lg text-on-surface">Créer un compte</h1>
+	<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+		Rejoignez la plateforme citoyenne pour participer aux débats et scrutins.
+	</p>
+</div>
+
+{{ form_start(registrationForm, { attr: { class: 'space-y-5', id: 'signup-form', novalidate: 'novalidate' } }) }}
+	{% if not registrationForm.vars.valid and form_errors(registrationForm) %}
+		<div class="p-3.5 rounded-lg border border-error bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">
+			{{ form_errors(registrationForm) }}
+		</div>
+	{% endif %}
+
+	<div>
+		{{ form_label(registrationForm.email, 'Adresse e-mail', { label_attr: { class: 'block font-label-lg text-label-lg text-on-surface mb-1.5' } }) }}
+		{{ form_widget(registrationForm.email, { attr: {
+			autocomplete: 'email',
+			placeholder: 'citoyen@exemple.fr',
+			class: 'w-full min-h-[44px] px-3.5 py-2 bg-surface-container-lowest border ' ~ (registrationForm.email.vars.errors|length ? 'border-error' : 'border-outline-variant') ~ ' rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-2 focus:outline-primary-container focus:outline-offset-2 focus:ring-0 transition-colors duration-150'
+		} }) }}
+		{% for error in registrationForm.email.vars.errors %}
+			<p class="mt-1.5 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+		{% endfor %}
+	</div>
+
+	<div>
+		{{ form_label(registrationForm.plainPassword, 'Mot de passe', { label_attr: { class: 'block font-label-lg text-label-lg text-on-surface mb-1.5' } }) }}
+		<div class="relative">
+			{{ form_widget(registrationForm.plainPassword, { attr: {
+				autocomplete: 'new-password',
+				minlength: '8',
+				placeholder: '8 caractères minimum',
+				class: 'w-full min-h-[44px] pl-3.5 pr-11 py-2 bg-surface-container-lowest border ' ~ (registrationForm.plainPassword.vars.errors|length ? 'border-error' : 'border-outline-variant') ~ ' rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-2 focus:outline-primary-container focus:outline-offset-2 focus:ring-0 transition-colors duration-150'
+			} }) }}
+			<button
+				aria-label="Afficher le mot de passe"
+				class="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-lg focus:outline-2 focus:outline-primary-container"
+				id="toggle-password"
+				type="button"
+			>
+				<span class="material-symbols-outlined text-[20px]" id="toggle-icon">visibility</span>
+			</button>
+		</div>
+		{% for error in registrationForm.plainPassword.vars.errors %}
+			<p class="mt-1.5 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+		{% endfor %}
+	</div>
+
+	<div class="pt-1">
+		<label class="flex items-start gap-3 cursor-pointer min-h-[44px] py-1" for="{{ registrationForm.agreeTerms.vars.id }}">
+			{{ form_widget(registrationForm.agreeTerms, { attr: {
+				class: 'mt-0.5 w-5 h-5 rounded border border-outline-variant text-primary-container focus:ring-0 focus:outline-2 focus:outline-primary-container focus:outline-offset-2 cursor-pointer shrink-0'
+			} }) }}
+			<span class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+				J'accepte la <a class="text-primary-container underline hover:text-primary transition-colors duration-150" href="{{ path('app_legal') }}">politique de confidentialité (RGPD)</a> et le traitement de mes données pour la gestion de mon compte et de mes votes.
+			</span>
+		</label>
+		{% for error in registrationForm.agreeTerms.vars.errors %}
+			<p class="mt-1 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+		{% endfor %}
+	</div>
+
+	<div class="pt-2">
+		<button class="w-full min-h-[44px] px-4 py-2.5 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary-container focus:outline-offset-2 transition-colors duration-150 cursor-pointer" type="submit">
+			S'inscrire
+		</button>
+	</div>
+{{ form_end(registrationForm) }}
+
+<div class="mt-6 pt-5 border-t border-outline-variant text-center">
+	<p class="font-body-md text-body-md text-on-surface-variant">
+		Déjà inscrit ?
+		<a class="font-label-lg text-label-lg text-primary-container hover:text-primary underline-offset-2 hover:underline transition-colors duration-150 ml-1" href="{{ path('app_login') }}">
+			Se connecter
+		</a>
+	</p>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+	(function () {
+		const btn = document.getElementById('toggle-password');
+		const input = document.getElementById('{{ registrationForm.plainPassword.vars.id }}');
+		const icon = document.getElementById('toggle-icon');
+		if (!btn || !input || !icon) return;
+		btn.addEventListener('click', () => {
+			const isPassword = input.type === 'password';
+			input.type = isPassword ? 'text' : 'password';
+			icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+			btn.setAttribute('aria-label', isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+		});
+	})();
+</script>
+{% endblock %}
