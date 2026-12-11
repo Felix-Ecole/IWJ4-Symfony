@@ -1,0 +1,103 @@
+{{ form_start(form, { attr: { class: 'space-y-6', id: 'thematic-form', novalidate: 'novalidate' } }) }}
+	{% if not form.vars.valid and form_errors(form) %}
+		<div class="p-4 rounded-lg border border-error bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">
+			{{ form_errors(form) }}
+		</div>
+	{% endif %}
+
+	<div>
+		{{ form_label(form.title, 'Titre', { label_attr: { class: 'block text-label-lg font-label-lg text-on-surface mb-2' } }) }}
+		{{ form_widget(form.title, { attr: {
+			placeholder: 'Ex. : Piétonnisation du centre-ville le week-end',
+			class: 'w-full min-h-[44px] px-3.5 py-2.5 bg-surface-container-lowest border ' ~ (form.title.vars.errors|length ? 'border-error' : 'border-outline-variant') ~ ' rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-colors duration-150'
+		} }) }}
+		{% for error in form.title.vars.errors %}
+			<p class="mt-1.5 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+		{% endfor %}
+	</div>
+
+	<div>
+		{{ form_label(form.description, 'Description', { label_attr: { class: 'block text-label-lg font-label-lg text-on-surface mb-2' } }) }}
+		{{ form_widget(form.description, { attr: {
+			rows: '5',
+			placeholder: 'Présentez le contexte, les enjeux et les objectifs de cette thématique de vote...',
+			class: 'w-full px-3.5 py-2.5 bg-surface-container-lowest border ' ~ (form.description.vars.errors|length ? 'border-error' : 'border-outline-variant') ~ ' rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-colors duration-150 resize-y'
+		} }) }}
+		{% for error in form.description.vars.errors %}
+			<p class="mt-1.5 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+		{% endfor %}
+	</div>
+
+	<div>
+		{{ form_label(form.imageFile, "Image d'illustration", { label_attr: { class: 'block text-label-lg font-label-lg text-on-surface mb-2' } }) }}
+		<div class="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-surface-container-low/40 border {{ form.imageFile.vars.errors|length ? 'border-error' : 'border-outline-variant' }} rounded-lg">
+			{{ form_widget(form.imageFile, { attr: { accept: 'image/png,image/jpeg', class: 'sr-only', id: 'illustration' } }) }}
+			<label class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-label-lg font-label-lg text-on-surface hover:bg-surface-container-low hover:border-outline cursor-pointer transition-colors duration-150 shrink-0" for="illustration">
+				<span class="material-symbols-outlined text-[20px]">upload_file</span>
+				<span>Choisir un fichier</span>
+			</label>
+			<span class="text-body-sm font-body-sm text-on-surface-variant truncate" id="file-name">
+				{% if thematic is defined and thematic.imageFilename %}
+					Image actuelle conservée ({{ thematic.imageFilename }}) — PNG, JPG jusqu'à 5 Mo
+				{% else %}
+					Aucun fichier sélectionné (PNG, JPG jusqu'à 5 Mo)
+				{% endif %}
+			</span>
+		</div>
+		{% for error in form.imageFile.vars.errors %}
+			<p class="mt-1.5 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+		{% endfor %}
+	</div>
+
+	<div class="pt-2 border-t border-outline-variant">
+		<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+			<h2 class="text-headline-sm font-headline-sm text-on-surface">
+				Options de vote
+			</h2>
+			<button class="inline-flex items-center gap-1 text-label-lg font-label-lg text-primary-container hover:text-primary focus:outline-none focus:underline transition-colors duration-150" id="add-option-btn" type="button">
+				+ Ajouter une option
+			</button>
+		</div>
+
+		{% for error in form.voteOptions.vars.errors %}
+			<p class="mb-3 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+		{% endfor %}
+
+		<div
+			class="space-y-3"
+			data-index="{{ form.voteOptions|length }}"
+			data-prototype="{{ form_widget(form.voteOptions.vars.prototype.label, { attr: {
+				placeholder: 'Nouvelle option de vote',
+				class: 'w-full min-h-[44px] px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-colors duration-150'
+			} })|e('html_attr') }}"
+			id="options-list"
+		>
+			{% for optionField in form.voteOptions %}
+				<div class="option-row flex items-center gap-2">
+					<div class="flex-1">
+						{{ form_widget(optionField.label, { attr: {
+							class: 'w-full min-h-[44px] px-3.5 py-2.5 bg-surface-container-lowest border ' ~ (optionField.label.vars.errors|length ? 'border-error' : 'border-outline-variant') ~ ' rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-colors duration-150'
+						} }) }}
+						{% for error in optionField.label.vars.errors %}
+							<p class="mt-1 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+						{% endfor %}
+					</div>
+					{% if loop.index > 2 %}
+						<button aria-label="Supprimer cette option" class="remove-option-btn min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/40 rounded-lg transition-colors duration-150" type="button">
+							<span class="material-symbols-outlined text-[20px]">close</span>
+						</button>
+					{% endif %}
+				</div>
+			{% endfor %}
+		</div>
+	</div>
+
+	<div class="pt-4 border-t border-outline-variant flex flex-col sm:flex-row justify-between items-center gap-3">
+		<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-150" href="{{ cancel_url }}">
+			Annuler
+		</a>
+		<button class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2 transition-colors duration-150" type="submit">
+			{{ submit_label }}
+		</button>
+	</div>
+{{ form_end(form) }}

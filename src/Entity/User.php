@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -45,11 +47,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	#[ORM\Column]
 	private \DateTimeImmutable $createdAt;
 
+	/**
+	 * @var Collection<int, Thematic>
+	 */
+	#[ORM\OneToMany(targetEntity: Thematic::class, mappedBy: 'author', orphanRemoval: true)]
+	private Collection $thematics;
+
+	/**
+	 * @var Collection<int, Comment>
+	 */
+	#[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'author', orphanRemoval: true)]
+	private Collection $comments;
+
 	public function __construct()
 	{
 		$now = new \DateTimeImmutable();
 		$this->createdAt = $now;
 		$this->rgpdAcceptedAt = $now;
+		$this->thematics = new ArrayCollection();
+		$this->comments = new ArrayCollection();
 	}
 
 	public function getId(): ?int
@@ -151,5 +167,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	public function getCreatedAt(): \DateTimeImmutable
 	{
 		return $this->createdAt;
+	}
+
+	/**
+	 * @return Collection<int, Thematic>
+	 */
+	public function getThematics(): Collection
+	{
+		return $this->thematics;
+	}
+
+	/**
+	 * @return Collection<int, Comment>
+	 */
+	public function getComments(): Collection
+	{
+		return $this->comments;
 	}
 }

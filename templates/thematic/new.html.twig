@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Proposer une thématique — AgoraVote{% endblock %}
+
+{% block body %}
+<main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+	<div class="mb-8">
+		<h1 class="text-display-lg-mobile sm:text-display-lg font-display-lg text-on-background">
+			Proposer une thématique
+		</h1>
+		<p class="mt-2 text-body-lg font-body-lg text-on-surface-variant">
+			Soumettez un sujet de consultation citoyenne à la communauté. Votre proposition sera soumise à validation communautaire pendant 7 jours avant l'ouverture du scrutin.
+		</p>
+	</div>
+
+	<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8">
+		{% include 'thematic/_form.html.twig' with {
+			form: form,
+			submit_label: 'Soumettre la thématique',
+			cancel_url: path('app_home')
+		} %}
+	</section>
+</main>
+{% endblock %}
+
+{% block javascripts %}
+	{% include 'thematic/_form_script.html.twig' %}
+{% endblock %}

@@ -1,0 +1,58 @@
+<script>
+	(function () {
+		const fileInput = document.getElementById('illustration');
+		const fileNameDisplay = document.getElementById('file-name');
+		const addOptionBtn = document.getElementById('add-option-btn');
+		const optionsList = document.getElementById('options-list');
+
+		if (fileInput && fileNameDisplay) {
+			fileInput.addEventListener('change', (e) => {
+				const file = e.target.files[0];
+				fileNameDisplay.textContent = file
+					? file.name
+					: "Aucun fichier sélectionné (PNG, JPG jusqu'à 5 Mo)";
+			});
+		}
+
+		const bindRemoveButton = (btn) => {
+			btn.addEventListener('click', () => {
+				const row = btn.closest('.option-row');
+				if (row && optionsList.querySelectorAll('.option-row').length > 2) {
+					row.remove();
+				}
+			});
+		};
+
+		document.querySelectorAll('.remove-option-btn').forEach(bindRemoveButton);
+
+		if (addOptionBtn && optionsList) {
+			addOptionBtn.addEventListener('click', () => {
+				const index = parseInt(optionsList.dataset.index || '0', 10);
+				const prototype = optionsList.dataset.prototype || '';
+				const html = prototype.replace(/__name__/g, index);
+				optionsList.dataset.index = String(index + 1);
+
+				const row = document.createElement('div');
+				row.className = 'option-row flex items-center gap-2';
+
+				const fieldWrap = document.createElement('div');
+				fieldWrap.className = 'flex-1';
+				fieldWrap.innerHTML = html;
+
+				const removeBtn = document.createElement('button');
+				removeBtn.type = 'button';
+				removeBtn.setAttribute('aria-label', 'Supprimer cette option');
+				removeBtn.className = 'remove-option-btn min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/40 rounded-lg transition-colors duration-150';
+				removeBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">close</span>';
+				bindRemoveButton(removeBtn);
+
+				row.appendChild(fieldWrap);
+				row.appendChild(removeBtn);
+				optionsList.appendChild(row);
+
+				const input = fieldWrap.querySelector('input');
+				if (input) input.focus();
+			});
+		}
+	})();
+</script>

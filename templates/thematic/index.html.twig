@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}AgoraVote — Thématiques &amp; Sondages{% endblock %}
+
+{% block body %}
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
+	<section class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-outline-variant">
+		<div class="max-w-2xl">
+			<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-background">
+				Thématiques &amp; Sondages
+			</h1>
+			<p class="mt-2 font-body-lg text-body-lg text-on-surface-variant">
+				Validez les propositions communautaires ou participez aux votes ouverts.
+			</p>
+		</div>
+
+		<div aria-label="Filtrer les thématiques par statut" class="flex flex-wrap items-center gap-2" role="group">
+			<a
+				class="{{ activeFilter == 'all' ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-low hover:text-on-surface' }} font-label-lg text-label-lg px-4 py-2 rounded-lg border transition-colors duration-150"
+				href="{{ path('app_home', { status: 'all' }) }}"
+			>
+				Toutes
+			</a>
+			<a
+				class="{{ activeFilter == 'validation' ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-low hover:text-on-surface' }} font-label-lg text-label-lg px-4 py-2 rounded-lg border transition-colors duration-150"
+				href="{{ path('app_home', { status: 'validation' }) }}"
+			>
+				En validation
+			</a>
+			<a
+				class="{{ activeFilter == 'open' ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-low hover:text-on-surface' }} font-label-lg text-label-lg px-4 py-2 rounded-lg border transition-colors duration-150"
+				href="{{ path('app_home', { status: 'open' }) }}"
+			>
+				Ouvertes au vote
+			</a>
+		</div>
+	</section>
+
+	{% if thematics is empty %}
+		<section class="mt-8 bg-surface-container-lowest border border-outline-variant rounded-xl p-8 text-center space-y-4">
+			<p class="font-headline-sm text-headline-sm text-on-surface">Aucune thématique disponible pour ce filtre.</p>
+			<p class="font-body-md text-body-md text-on-surface-variant">
+				Proposez un nouveau sujet de consultation citoyenne pour lancer le débat.
+			</p>
+			<div>
+				<a class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary transition-colors duration-150" href="{{ path('app_thematic_new') }}">
+					Proposer une thématique
+				</a>
+			</div>
+		</section>
+	{% else %}
+		<section class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="themes-grid">
+			{% for thematic in thematics %}
+				{% include 'components/_thematic_card.html.twig' with { thematic: thematic } %}
+			{% endfor %}
+		</section>
+	{% endif %}
+</main>
+{% endblock %}

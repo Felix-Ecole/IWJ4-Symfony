@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ thematic.title }} — AgoraVote{% endblock %}
+
+{% block body %}
+<main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+	<div>
+		<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" href="{{ path('app_home') }}">
+			← Retour aux thématiques
+		</a>
+	</div>
+
+	<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+		<div class="w-full h-64 sm:h-80 bg-surface-container-low border-b border-outline-variant overflow-hidden">
+			<img alt="{{ thematic.title }}" class="w-full h-full object-cover" src="{{ thematic.imagePublicPath }}">
+		</div>
+		<div class="p-6 sm:p-8 space-y-4">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div class="flex flex-wrap items-center gap-3">
+					{% include 'components/_status_badge.html.twig' with { status: thematic.status, variant: 'detail' } %}
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					{% if is_granted('THEMATIC_EDIT', thematic) %}
+						<a class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-low border border-outline-variant font-label-md text-label-md px-3 py-1.5 rounded-lg transition-colors duration-150" href="{{ path('app_thematic_edit', { id: thematic.id }) }}">
+							<span class="material-symbols-outlined text-[16px]">edit</span>
+							Modifier la thématique
+						</a>
+					{% endif %}
+					{% if is_granted('THEMATIC_DELETE', thematic) %}
+						<form action="{{ path('app_thematic_delete', { id: thematic.id }) }}" class="inline" method="post" onsubmit="return confirm('Supprimer définitivement cette thématique ?');">
+							<input name="_token" type="hidden" value="{{ csrf_token('delete_thematic_' ~ thematic.id) }}">
+							<button class="inline-flex items-center gap-1.5 text-error hover:bg-error-container/40 border border-outline-variant font-label-md text-label-md px-3 py-1.5 rounded-lg transition-colors duration-150" type="submit">
+								<span class="material-symbols-outlined text-[16px]">delete</span>
+								Supprimer
+							</button>
+						</form>
+					{% endif %}
+				</div>
+			</div>
+			<h1 class="font-headline-lg text-headline-lg text-on-surface">{{ thematic.title }}</h1>
+			<p class="font-body-lg text-body-lg text-on-surface-variant whitespace-pre-line">{{ thematic.description }}</p>
+		</div>
+	</article>
+</main>
+{% endblock %}
