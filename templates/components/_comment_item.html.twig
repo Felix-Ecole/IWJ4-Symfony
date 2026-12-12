@@ -1,0 +1,50 @@
+{% set has_upvoted = hasUpvoted|default(false) %}
+<article class="py-4 first:pt-0 last:pb-0 space-y-2.5" id="comment-{{ comment.id }}">
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<div class="flex items-center gap-2">
+			<span class="font-label-lg text-label-lg text-on-surface">{{ comment.author.displayName }}</span>
+			<span class="text-on-surface-variant font-body-sm text-body-sm">
+				• {{ comment.createdAt|date('d/m/Y à H:i') }}{% if comment.updatedAt %} (modifié){% endif %}
+			</span>
+		</div>
+		<div class="flex items-center gap-3">
+			{% if is_granted('COMMENT_EDIT', comment) %}
+				<a class="text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors duration-150" href="{{ path('app_comment_edit', { id: comment.id }) }}">
+					Modifier
+				</a>
+			{% endif %}
+			{% if is_granted('COMMENT_DELETE', comment) %}
+				<form action="{{ path('app_comment_delete', { id: comment.id }) }}" class="inline" method="post" onsubmit="return confirm('Supprimer ce commentaire ?');">
+					<input name="_token" type="hidden" value="{{ csrf_token('delete_comment_' ~ comment.id) }}">
+					<button class="text-on-surface-variant hover:text-error font-label-md text-label-md transition-colors duration-150" type="submit">
+						Supprimer
+					</button>
+				</form>
+			{% endif %}
+		</div>
+	</div>
+
+	<p class="font-body-md text-body-md text-on-surface-variant whitespace-pre-line">{{ comment.content }}</p>
+
+	<div>
+		{% if app.user %}
+			<form action="{{ path('app_comment_upvote', { id: comment.id }) }}" class="inline" method="post">
+				<input name="_token" type="hidden" value="{{ csrf_token('upvote_comment_' ~ comment.id) }}">
+				<button
+					class="upvote-btn inline-flex items-center gap-1.5 border {{ has_upvoted ? 'border-primary bg-primary-fixed text-on-primary-fixed' : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant' }} font-label-md text-label-md px-3 py-1.5 rounded-lg transition-colors duration-150"
+					type="submit"
+				>
+					▲ Upvote (<span class="upvote-count tabular-nums">{{ comment.upvotesCount }}</span>)
+				</button>
+			</form>
+		{% else %}
+			<a
+				class="inline-flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant font-label-md text-label-md px-3 py-1.5 rounded-lg transition-colors duration-150"
+				href="{{ path('app_login') }}"
+				title="Connectez-vous pour voter"
+			>
+				▲ Upvote (<span class="tabular-nums">{{ comment.upvotesCount }}</span>)
+			</a>
+		{% endif %}
+	</div>
+</article>

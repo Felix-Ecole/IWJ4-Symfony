@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un commentaire — AgoraVote{% endblock %}
+
+{% block body %}
+<main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+	<div class="mb-8">
+		<h1 class="text-display-lg-mobile sm:text-display-lg font-display-lg text-on-background">
+			Modifier le commentaire
+		</h1>
+		<p class="mt-2 text-body-lg font-body-lg text-on-surface-variant">
+			Thématique : {{ comment.thematic.title }}
+		</p>
+	</div>
+
+	<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8">
+		{{ form_start(form, { attr: { class: 'space-y-5' } }) }}
+			<div>
+				{{ form_label(form.content, 'Votre contribution', { label_attr: { class: 'block font-label-lg text-label-lg text-on-surface mb-2' } }) }}
+				{{ form_widget(form.content, { attr: {
+					rows: '5',
+					class: 'w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-colors duration-150'
+				} }) }}
+				{% for error in form.content.vars.errors %}
+					<p class="mt-1.5 font-body-sm text-body-sm text-error">{{ error.message }}</p>
+				{% endfor %}
+			</div>
+
+			<div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-3">
+				<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-150" href="{{ path('app_thematic_show', { id: comment.thematic.id }) }}">
+					Annuler
+				</a>
+				<button class="bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2.5 rounded-lg hover:bg-primary transition-colors duration-150" type="submit">
+					Enregistrer
+				</button>
+			</div>
+		{{ form_end(form) }}
+	</section>
+</main>
+{% endblock %}

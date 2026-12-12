@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Comment;
 use App\Entity\Thematic;
 use App\Entity\User;
 use App\Entity\VoteOption;
+use App\Form\CommentType;
 use App\Form\ThematicType;
+use App\Repository\CommentRepository;
+use App\Repository\CommentUpvoteRepository;
 use App\Repository\PollVoteRepository;
 use App\Repository\ThematicRepository;
 use App\Repository\ValidationVoteRepository;
@@ -93,6 +97,8 @@ class ThematicController extends AbstractController
 		EntityManagerInterface $entityManager,
 		ValidationVoteRepository $validationVoteRepository,
 		PollVoteRepository $pollVoteRepository,
+		CommentRepository $commentRepository,
+		CommentUpvoteRepository $commentUpvoteRepository,
 	): Response {
 		if ($validationService->evaluate($thematic)) {
 			$entityManager->flush();
@@ -101,10 +107,12 @@ class ThematicController extends AbstractController
 		$user = $this->getUser();
 		$userValidationVote = null;
 		$userSelectedOptionIds = [];
+		$userUpvotedCommentIds = [];
 
 		if ($user instanceof User) {
 			$userValidationVote = $validationVoteRepository->findOneByUserAndThematic($user, $thematic);
 			$userSelectedOptionIds = $pollVoteRepository->findSelectedOptionIds($user, $thematic);
+			$userUpvotedCommentIds = $commentUpvoteRepository->findUpvotedCommentIds($user, $thematic);
 		}
 
 		$totalVotes = $thematic->getTotalPollVotesCount();
@@ -119,12 +127,17 @@ class ThematicController extends AbstractController
 			];
 		}
 
+		$commentForm = $this->createForm(CommentType::class, new Comment());
+
 		return $this->render('thematic/show.html.twig', [
 			'thematic' => $thematic,
 			'optionStats' => $optionStats,
 			'uniqueVotersCount' => $thematic->getUniqueVotersCount(),
 			'userValidationVote' => $userValidationVote,
 			'userSelectedOptionIds' => $userSelectedOptionIds,
+			'comments' => $commentRepository->findByThematicOrdered($thematic),
+			'userUpvotedCommentIds' => $userUpvotedCommentIds,
+			'commentForm' => $commentForm,
 		]);
 	}
 
