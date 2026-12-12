@@ -10,6 +10,7 @@
 		</a>
 	</div>
 
+	{# 1) Carte d'en-tête #}
 	<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
 		<div class="w-full h-64 sm:h-80 bg-surface-container-low border-b border-outline-variant overflow-hidden">
 			<img alt="{{ thematic.title }}" class="w-full h-full object-cover" src="{{ thematic.imagePublicPath }}">
@@ -18,7 +19,19 @@
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div class="flex flex-wrap items-center gap-3">
 					{% include 'components/_status_badge.html.twig' with { status: thematic.status, variant: 'detail' } %}
+
+					<span class="text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1.5 tabular-nums">
+						<span class="material-symbols-outlined text-[18px]">schedule</span>
+						{% if thematic.status == 'validation' %}
+							Fin de validation le {{ thematic.validationEndsAt|date('d/m/Y à H:i') }}
+						{% elseif thematic.votingEndsAt %}
+							Clôture le {{ thematic.votingEndsAt|date('d/m/Y à H:i') }}
+						{% else %}
+							Publiée le {{ thematic.createdAt|date('d/m/Y') }}
+						{% endif %}
+					</span>
 				</div>
+
 				<div class="flex flex-wrap items-center gap-2">
 					{% if is_granted('THEMATIC_EDIT', thematic) %}
 						<a class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-low border border-outline-variant font-label-md text-label-md px-3 py-1.5 rounded-lg transition-colors duration-150" href="{{ path('app_thematic_edit', { id: thematic.id }) }}">
@@ -37,9 +50,202 @@
 					{% endif %}
 				</div>
 			</div>
-			<h1 class="font-headline-lg text-headline-lg text-on-surface">{{ thematic.title }}</h1>
-			<p class="font-body-lg text-body-lg text-on-surface-variant whitespace-pre-line">{{ thematic.description }}</p>
+
+			<h1 class="font-headline-lg text-headline-lg text-on-surface">
+				{{ thematic.title }}
+			</h1>
+
+			<p class="font-body-sm text-body-sm text-on-surface-variant">
+				Proposée par <strong class="text-on-surface">{{ thematic.author.displayName }}</strong> le {{ thematic.createdAt|date('d/m/Y') }}
+			</p>
+
+			<p class="font-body-lg text-body-lg text-on-surface-variant whitespace-pre-line">
+				{{ thematic.description }}
+			</p>
 		</div>
 	</article>
+
+	{# 2) Bloc Validation communautaire OU Vote à choix multiples #}
+	{% if thematic.status == 'validation' %}
+		<section aria-labelledby="validation-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 space-y-6">
+			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+				<div>
+					<h2 class="font-headline-md text-headline-md text-on-surface" id="validation-heading">
+						Validation communautaire
+					</h2>
+					<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+						Soutenez (UP) ou rejetez (DOWN) cette proposition. Si le ratio est positif à l'issue des 7 jours, le scrutin s'ouvrira automatiquement au vote.
+					</p>
+				</div>
+				<div class="inline-flex items-center gap-3 px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant font-label-lg text-label-lg tabular-nums shrink-0">
+					<span class="text-primary">UP : {{ thematic.upVotesCount }}</span>
+					<span class="text-outline-variant">/</span>
+					<span class="text-error">DOWN : {{ thematic.downVotesCount }}</span>
+				</div>
+			</div>
+
+			{% if app.user %}
+				<div class="flex flex-wrap items-center gap-3">
+					<form action="{{ path('app_thematic_validation_vote', { id: thematic.id }) }}" method="post">
+						<input name="_token" type="hidden" value="{{ csrf_token('validation_vote_' ~ thematic.id) }}">
+						<input name="direction" type="hidden" value="up">
+						<button
+							class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border font-label-lg text-label-lg transition-colors duration-150 {{ userValidationVote is not null and userValidationVote.isUp ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:border-primary hover:bg-surface-container-low' }}"
+							type="submit"
+						>
+							<span class="material-symbols-outlined text-[20px]">thumb_up</span>
+							<span>Voter UP ({{ thematic.upVotesCount }})</span>
+						</button>
+					</form>
+
+					<form action="{{ path('app_thematic_validation_vote', { id: thematic.id }) }}" method="post">
+						<input name="_token" type="hidden" value="{{ csrf_token('validation_vote_' ~ thematic.id) }}">
+						<input name="direction" type="hidden" value="down">
+						<button
+							class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border font-label-lg text-label-lg transition-colors duration-150 {{ userValidationVote is not null and not userValidationVote.isUp ? 'bg-error text-on-error border-error' : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:border-error hover:bg-error-container/30' }}"
+							type="submit"
+						>
+							<span class="material-symbols-outlined text-[20px]">thumb_down</span>
+							<span>Voter DOWN ({{ thematic.downVotesCount }})</span>
+						</button>
+					</form>
+				</div>
+			{% else %}
+				<div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-3">
+					<p class="font-body-md text-body-md text-on-surface-variant">
+						Connectez-vous pour voter UP ou DOWN sur la validation de cette thématique.
+					</p>
+					<a class="bg-primary-container text-on-primary font-label-lg text-label-lg px-4 py-2 rounded-lg hover:bg-primary transition-colors duration-150" href="{{ path('app_login') }}">
+						Se connecter
+					</a>
+				</div>
+			{% endif %}
+
+			<div class="pt-4 border-t border-outline-variant space-y-2">
+				<h3 class="font-label-lg text-label-lg text-on-surface">Options prévues pour le scrutin :</h3>
+				<ul class="space-y-2">
+					{% for option in thematic.voteOptions %}
+						<li class="px-4 py-2.5 rounded-lg border border-outline-variant bg-surface-container-low/40 font-body-md text-body-md text-on-surface">
+							{{ option.label }}
+						</li>
+					{% endfor %}
+				</ul>
+			</div>
+		</section>
+	{% else %}
+		<section aria-labelledby="vote-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 space-y-6">
+			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+				<div>
+					<h2 class="font-headline-md text-headline-md text-on-surface" id="vote-heading">Vote à choix multiples</h2>
+					<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 tabular-nums">
+						Sélectionnez une ou plusieurs propositions. {{ uniqueVotersCount }} {{ uniqueVotersCount > 1 ? 'participants ont' : 'participant a' }} déjà voté.
+					</p>
+				</div>
+				{% if userSelectedOptionIds is not empty %}
+					<span class="font-label-md text-label-md text-primary bg-primary-fixed px-3 py-1 rounded-full">
+						Vote enregistré
+					</span>
+				{% endif %}
+			</div>
+
+			<form action="{{ path('app_thematic_poll_vote', { id: thematic.id }) }}" class="space-y-3" id="poll-form" method="post">
+				<input name="_token" type="hidden" value="{{ csrf_token('poll_vote_' ~ thematic.id) }}">
+
+				{% for stat in optionStats %}
+					{% include 'components/_vote_option_bar.html.twig' with {
+						option: stat.option,
+						checked: stat.option.id in userSelectedOptionIds,
+						votesCount: stat.votesCount,
+						percentage: stat.percentage,
+						disabled: not app.user or thematic.status != 'open'
+					} %}
+				{% endfor %}
+
+				<div class="pt-3 flex items-center justify-end">
+					{% if thematic.status != 'open' %}
+						<span class="font-body-sm text-body-sm text-on-surface-variant">Ce scrutin est clôturé.</span>
+					{% elseif app.user %}
+						<button class="bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2.5 rounded-lg hover:bg-primary transition-colors duration-150" type="submit">
+							{{ userSelectedOptionIds is not empty ? 'Modifier mon vote' : 'Enregistrer mon vote' }}
+						</button>
+					{% else %}
+						<a class="bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2.5 rounded-lg hover:bg-primary transition-colors duration-150" href="{{ path('app_login') }}">
+							Se connecter pour voter
+						</a>
+					{% endif %}
+				</div>
+			</form>
+		</section>
+	{% endif %}
+
+	{# 3) Bloc Débat & Commentaires #}
+	<section aria-labelledby="debate-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 space-y-6">
+		<h2 class="font-headline-md text-headline-md text-on-surface" id="debate-heading">
+			Débat &amp; Commentaires (<span class="tabular-nums" id="comment-count">{{ comments|length }}</span>)
+		</h2>
+
+		{% if app.user %}
+			{{ form_start(commentForm, { action: path('app_comment_create', { id: thematic.id }), attr: { class: 'space-y-3 pb-6 border-b border-outline-variant', id: 'comment-form' } }) }}
+				{{ form_label(commentForm.content, 'Votre contribution', { label_attr: { class: 'block font-label-lg text-label-lg text-on-surface' } }) }}
+				{{ form_widget(commentForm.content, { attr: {
+					rows: '3',
+					placeholder: "Partagez votre avis, une proposition concrète ou un retour d'expérience...",
+					class: 'w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-colors duration-150'
+				} }) }}
+				{% for error in commentForm.content.vars.errors %}
+					<p class="font-body-sm text-body-sm text-error">{{ error.message }}</p>
+				{% endfor %}
+				<div class="flex justify-end">
+					<button class="bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2.5 rounded-lg hover:bg-primary transition-colors duration-150" type="submit">
+						Publier
+					</button>
+				</div>
+			{{ form_end(commentForm) }}
+		{% else %}
+			<div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-3">
+				<p class="font-body-md text-body-md text-on-surface-variant">
+					Connectez-vous pour publier un commentaire et contribuer au débat.
+				</p>
+				<a class="bg-primary-container text-on-primary font-label-lg text-label-lg px-4 py-2 rounded-lg hover:bg-primary transition-colors duration-150" href="{{ path('app_login') }}">
+					Se connecter
+				</a>
+			</div>
+		{% endif %}
+
+		{% if comments is empty %}
+			<p class="font-body-md text-body-md text-on-surface-variant">
+				Aucun commentaire pour le moment. Soyez le premier à lancer le débat.
+			</p>
+		{% else %}
+			<div class="divide-y divide-outline-variant" id="comments-list">
+				{% for comment in comments %}
+					{% include 'components/_comment_item.html.twig' with {
+						comment: comment,
+						hasUpvoted: comment.id in userUpvotedCommentIds
+					} %}
+				{% endfor %}
+			</div>
+		{% endif %}
+	</section>
 </main>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+	(function () {
+		document.querySelectorAll('.vote-option input[type="checkbox"]').forEach((checkbox) => {
+			checkbox.addEventListener('change', () => {
+				const card = checkbox.closest('.vote-option');
+				if (!card) return;
+				if (checkbox.checked) {
+					card.classList.remove('border-outline-variant', 'bg-surface-container-lowest');
+					card.classList.add('border-primary', 'bg-surface-container-low');
+				} else {
+					card.classList.remove('border-primary', 'bg-surface-container-low');
+					card.classList.add('border-outline-variant', 'bg-surface-container-lowest');
+				}
+			});
+		});
+	})();
+</script>
 {% endblock %}

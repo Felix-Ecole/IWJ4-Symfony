@@ -1,0 +1,23 @@
+{% set is_disabled = disabled|default(false) %}
+<label class="vote-option block border {{ checked ? 'border-primary bg-surface-container-low' : 'border-outline-variant bg-surface-container-lowest hover:border-outline' }} rounded-xl p-4 {{ is_disabled ? 'cursor-default' : 'cursor-pointer' }} transition-colors duration-150">
+	<div class="flex items-start sm:items-center justify-between gap-4">
+		<div class="flex items-start sm:items-center gap-3 min-w-0">
+			<input
+				{% if checked %}checked{% endif %}
+				{% if is_disabled %}disabled{% endif %}
+				class="mt-0.5 sm:mt-0 w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container focus:ring-offset-2 {{ is_disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer' }}"
+				name="options[]"
+				type="checkbox"
+				value="{{ option.id }}"
+			>
+			<span class="font-label-lg text-label-lg text-on-surface">{{ option.label }}</span>
+		</div>
+		<div class="flex items-center gap-2 shrink-0 tabular-nums">
+			<span class="font-body-sm text-body-sm text-on-surface-variant">{{ votesCount }} {{ votesCount > 1 ? 'votes' : 'vote' }}</span>
+			<span class="font-label-lg text-label-lg text-on-surface font-semibold">{{ percentage }}%</span>
+		</div>
+	</div>
+	<div class="mt-3 w-full h-2 bg-surface-container rounded-full overflow-hidden">
+		<div class="h-full bg-primary-container rounded-full transition-all duration-200" style="width: {{ percentage }}%;"></div>
+	</div>
+</label>

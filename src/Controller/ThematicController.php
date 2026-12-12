@@ -8,7 +8,9 @@ use App\Entity\Thematic;
 use App\Entity\User;
 use App\Entity\VoteOption;
 use App\Form\ThematicType;
+use App\Repository\PollVoteRepository;
 use App\Repository\ThematicRepository;
+use App\Repository\ValidationVoteRepository;
 use App\Security\Voter\ThematicVoter;
 use App\Service\FileUploader;
 use App\Service\ThematicValidationService;
@@ -89,13 +91,40 @@ class ThematicController extends AbstractController
 		Thematic $thematic,
 		ThematicValidationService $validationService,
 		EntityManagerInterface $entityManager,
+		ValidationVoteRepository $validationVoteRepository,
+		PollVoteRepository $pollVoteRepository,
 	): Response {
 		if ($validationService->evaluate($thematic)) {
 			$entityManager->flush();
 		}
 
+		$user = $this->getUser();
+		$userValidationVote = null;
+		$userSelectedOptionIds = [];
+
+		if ($user instanceof User) {
+			$userValidationVote = $validationVoteRepository->findOneByUserAndThematic($user, $thematic);
+			$userSelectedOptionIds = $pollVoteRepository->findSelectedOptionIds($user, $thematic);
+		}
+
+		$totalVotes = $thematic->getTotalPollVotesCount();
+		$optionStats = [];
+		foreach ($thematic->getVoteOptions() as $option) {
+			$votesCount = $option->getVotes()->count();
+			$percentage = $totalVotes > 0 ? (int) round(($votesCount / $totalVotes) * 100) : 0;
+			$optionStats[] = [
+				'option' => $option,
+				'votesCount' => $votesCount,
+				'percentage' => $percentage,
+			];
+		}
+
 		return $this->render('thematic/show.html.twig', [
 			'thematic' => $thematic,
+			'optionStats' => $optionStats,
+			'uniqueVotersCount' => $thematic->getUniqueVotersCount(),
+			'userValidationVote' => $userValidationVote,
+			'userSelectedOptionIds' => $userSelectedOptionIds,
 		]);
 	}
 
