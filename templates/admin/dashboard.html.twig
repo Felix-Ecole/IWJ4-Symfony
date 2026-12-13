@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration — AgoraVote{% endblock %}
+
+{% block body %}
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+	<div class="mb-8">
+		<h1 class="font-display-lg-mobile text-display-lg-mobile sm:font-display-lg sm:text-display-lg text-on-surface">
+			Administration
+		</h1>
+		<p class="mt-2 font-body-md text-body-md text-on-surface-variant">
+			Gestion des droits d'accès et modération des thématiques citoyennes.
+		</p>
+	</div>
+
+	<div class="flex flex-col gap-8">
+		{# Section 1: Utilisateurs & Rôles #}
+		<section aria-labelledby="section-users-title" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+			<div class="px-6 py-5 border-b border-outline-variant flex items-center justify-between gap-4">
+				<div class="flex items-center gap-3">
+					<span class="material-symbols-outlined text-primary text-[20px]">group</span>
+					<h2 class="font-headline-md text-headline-md text-on-surface" id="section-users-title">
+						Utilisateurs &amp; Rôles
+					</h2>
+				</div>
+				<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container-low border border-outline-variant px-2.5 py-0.5 rounded-full tabular-nums">
+					{{ users|length }} {{ users|length > 1 ? 'comptes' : 'compte' }}
+				</span>
+			</div>
+
+			<div class="overflow-x-auto">
+				<table class="w-full text-left border-collapse">
+					<thead>
+						<tr class="border-b border-outline-variant bg-surface-container-low">
+							<th class="px-6 py-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider" scope="col">E-mail</th>
+							<th class="px-6 py-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider" scope="col">Rôle</th>
+							<th class="px-6 py-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right" scope="col">Action</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-outline-variant" id="users-table-body">
+						{% for user in users %}
+							<tr class="hover:bg-surface-container-low transition-colors duration-150">
+								<td class="px-6 py-4 font-body-md text-body-md text-on-surface whitespace-nowrap">
+									{{ user.email }}
+								</td>
+								<td class="px-6 py-4 whitespace-nowrap">
+									{% if user.admin %}
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-primary-fixed text-on-primary-fixed-variant border border-outline-variant">
+											Administrateur
+										</span>
+									{% else %}
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant">
+											Utilisateur
+										</span>
+									{% endif %}
+								</td>
+								<td class="px-6 py-4 text-right whitespace-nowrap">
+									{% if app.user and app.user.id == user.id %}
+										<span class="font-label-md text-label-md text-on-surface-variant">Votre compte</span>
+									{% else %}
+										<form action="{{ path('app_admin_user_toggle_role', { id: user.id }) }}" class="inline" method="post">
+											<input name="_token" type="hidden" value="{{ csrf_token('toggle_role_' ~ user.id) }}">
+											<button class="font-label-lg text-label-lg text-primary-container hover:text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2 rounded px-2 py-1 transition-colors duration-150" type="submit">
+												{{ user.admin ? 'Rétrograder' : 'Promouvoir Admin' }}
+											</button>
+										</form>
+									{% endif %}
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		{# Section 2: Modération des thématiques #}
+		<section aria-labelledby="section-topics-title" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+			<div class="px-6 py-5 border-b border-outline-variant flex items-center justify-between gap-4">
+				<div class="flex items-center gap-3">
+					<span class="material-symbols-outlined text-primary text-[20px]">gavel</span>
+					<h2 class="font-headline-md text-headline-md text-on-surface" id="section-topics-title">
+						Modération des thématiques
+					</h2>
+				</div>
+				<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container-low border border-outline-variant px-2.5 py-0.5 rounded-full tabular-nums" id="topics-count">
+					{{ thematics|length }} {{ thematics|length > 1 ? 'thématiques' : 'thématique' }}
+				</span>
+			</div>
+
+			<div class="overflow-x-auto">
+				<table class="w-full text-left border-collapse">
+					<thead>
+						<tr class="border-b border-outline-variant bg-surface-container-low">
+							<th class="px-6 py-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider" scope="col">Titre</th>
+							<th class="px-6 py-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider" scope="col">Statut</th>
+							<th class="px-6 py-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right" scope="col">Action</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-outline-variant" id="topics-table-body">
+						{% for thematic in thematics %}
+							<tr class="hover:bg-surface-container-low transition-colors duration-150">
+								<td class="px-6 py-4 font-body-md text-body-md text-on-surface">
+									<a class="hover:text-primary hover:underline" href="{{ path('app_thematic_show', { id: thematic.id }) }}">
+										{{ thematic.title }}
+									</a>
+								</td>
+								<td class="px-6 py-4 whitespace-nowrap">
+									{% include 'components/_status_badge.html.twig' with { status: thematic.status, variant: 'admin' } %}
+								</td>
+								<td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
+									{% if thematic.status == 'validation' %}
+										<form action="{{ path('app_admin_thematic_validate', { id: thematic.id }) }}" class="inline" method="post">
+											<input name="_token" type="hidden" value="{{ csrf_token('admin_validate_thematic_' ~ thematic.id) }}">
+											<button class="font-label-lg text-label-lg text-primary-container hover:text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2 rounded px-2 py-1 transition-colors duration-150" type="submit">
+												Valider
+											</button>
+										</form>
+									{% endif %}
+									<form action="{{ path('app_admin_thematic_delete', { id: thematic.id }) }}" class="inline" method="post" onsubmit="return confirm('Supprimer cette thématique ?');">
+										<input name="_token" type="hidden" value="{{ csrf_token('admin_delete_thematic_' ~ thematic.id) }}">
+										<button class="font-label-lg text-label-lg text-error hover:text-on-error-container hover:underline focus:outline-none focus:ring-2 focus:ring-error focus:ring-offset-2 rounded px-2 py-1 transition-colors duration-150" type="submit">
+											Supprimer
+										</button>
+									</form>
+								</td>
+							</tr>
+						{% else %}
+							<tr>
+								<td class="px-6 py-6 text-center font-body-md text-body-md text-on-surface-variant" colspan="3">
+									Aucune thématique enregistrée.
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</div>
+</main>
+{% endblock %}
