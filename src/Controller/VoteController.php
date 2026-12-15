@@ -11,6 +11,7 @@ use App\Entity\ValidationVote;
 use App\Entity\VoteOption;
 use App\Repository\PollVoteRepository;
 use App\Repository\ValidationVoteRepository;
+use App\Service\ThematicValidationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,6 +26,7 @@ class VoteController extends AbstractController
 	public function validationVote(
 		Thematic $thematic,
 		Request $request,
+		ThematicValidationService $validationService,
 		ValidationVoteRepository $validationVoteRepository,
 		EntityManagerInterface $entityManager,
 	): Response {
@@ -33,6 +35,10 @@ class VoteController extends AbstractController
 			$this->addFlash('error', 'Jeton de sécurité CSRF invalide.');
 
 			return $this->redirectToRoute('app_thematic_show', ['id' => $thematic->getId()]);
+		}
+
+		if ($validationService->evaluate($thematic)) {
+			$entityManager->flush();
 		}
 
 		if (!$thematic->isInValidation()) {
@@ -69,6 +75,7 @@ class VoteController extends AbstractController
 	public function pollVote(
 		Thematic $thematic,
 		Request $request,
+		ThematicValidationService $validationService,
 		PollVoteRepository $pollVoteRepository,
 		EntityManagerInterface $entityManager,
 	): Response {
@@ -77,6 +84,10 @@ class VoteController extends AbstractController
 			$this->addFlash('error', 'Jeton de sécurité CSRF invalide.');
 
 			return $this->redirectToRoute('app_thematic_show', ['id' => $thematic->getId()]);
+		}
+
+		if ($validationService->evaluate($thematic)) {
+			$entityManager->flush();
 		}
 
 		if (!$thematic->isOpen()) {

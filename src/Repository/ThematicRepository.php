@@ -58,4 +58,22 @@ class ThematicRepository extends ServiceEntityRepository
 
 		return $result;
 	}
+
+	/**
+	 * @return list<Thematic>
+	 */
+	public function findExpiredOpenVotings(\DateTimeImmutable $now): array
+	{
+		/** @var list<Thematic> $result */
+		$result = $this->createQueryBuilder('t')
+			->andWhere('t.status = :status')
+			->andWhere('t.votingEndsAt IS NOT NULL')
+			->andWhere('t.votingEndsAt <= :now')
+			->setParameter('status', Thematic::STATUS_OPEN)
+			->setParameter('now', $now)
+			->getQuery()
+			->getResult();
+
+		return $result;
+	}
 }

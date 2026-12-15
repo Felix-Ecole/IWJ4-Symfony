@@ -6,6 +6,7 @@ namespace App\Tests\Functional;
 
 use App\Entity\Thematic;
 use App\Entity\User;
+use App\Entity\ValidationVote;
 use App\Entity\VoteOption;
 use App\Service\ThematicValidationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -144,5 +145,137 @@ class VotingWorkflowTest extends WebTestCase
 		$crawler = $client->followRedirect();
 		self::assertSelectorTextContains('#poll-form', '100%');
 		self::assertSelectorTextContains('#vote-heading ~ p, section[aria-labelledby="vote-heading"]', '1 participant a déjà voté');
+	}
+
+	public function testExpiredValidationWithNonPositiveRatioClosesAndBlocksVote(): void
+	{
+		$client = static::createClient();
+		/** @var EntityManagerInterface $em */
+		$em = static::getContainer()->get(EntityManagerInterface::class);
+
+		$author = $this->createUser($em, 'author.reject@exemple.fr');
+		$upVoter = $this->createUser($em, 'up.reject@exemple.fr');
+		$downVoter = $this->createUser($em, 'down.reject@exemple.fr');
+		$lateVoter = $this->createUser($em, 'late.reject@exemple.fr');
+
+		$thematic = (new Thematic())
+			->setTitle('Extension payante du stationnement nocturne')
+			->setDescription('Proposition soumise à validation communautaire destinée à être rejetée à égalité de voix.')
+			->setAuthor($author)
+			->addVoteOption(new VoteOption('Oui'))
+			->addVoteOption(new VoteOption('Non'));
+
+		$em->persist($thematic);
+		$em->persist(new ValidationVote($upVoter, $thematic, true));
+		$em->persist(new ValidationVote($downVoter, $thematic, false));
+		$em->flush();
+
+		// Récupère le formulaire de validation avant l'échéance
+		$client->loginUser($lateVoter);
+		$crawler = $client->request('GET', '/thematiques/' . $thematic->getId());
+		self::assertResponseIsSuccessful();
+		$token = $crawler->filter('form[action$="/validation-vote"] input[name="_token"]')->attr('value');
+
+		// Fait expirer la période de validation (1 UP <= 1 DOWN -> clôture)
+		/** @var EntityManagerInterface $em */
+		$em = static::getContainer()->get(EntityManagerInterface::class);
+		$managed = $em->getRepository(Thematic::class)->find($thematic->getId());
+		self::assertNotNull($managed);
+		$managed->setValidationEndsAt(new \DateTimeImmutable('-1 hour'));
+		$em->flush();
+
+		// Un vote POST direct après expiration doit déclencher la clôture et être bloqué
+		$client->request('POST', '/thematiques/' . $thematic->getId() . '/validation-vote', [
+			'_token' => $token,
+			'direction' => 'up',
+		]);
+		self::assertResponseRedirects('/thematiques/' . $thematic->getId());
+
+		/** @var EntityManagerInterface $em */
+		$em = static::getContainer()->get(EntityManagerInterface::class);
+		$em->clear();
+		$closed = $em->getRepository(Thematic::class)->find($thematic->getId());
+		self::assertNotNull($closed);
+		self::assertSame(Thematic::STATUS_CLOSED, $closed->getStatus());
+		self::assertSame(1, $closed->getUpVotesCount());
+		self::assertSame(1, $closed->getDownVotesCount());
+	}
+
+	public function testExpiredOpenPollClosesBlocksVoteAndAppearsInClosedFilter(): void
+	{
+		$client = static::createClient();
+		/** @var EntityManagerInterface $em */
+		$em = static::getContainer()->get(EntityManagerInterface::class);
+
+		$author = $this->createUser($em, 'author.closepoll@exemple.fr');
+		$lateVoter = $this->createUser($em, 'late.poll@exemple.fr');
+
+		$opt1 = new VoteOption('Maintien des horaires actuels');
+		$opt2 = new VoteOption('Extension en soirée');
+
+		$thematic = (new Thematic())
+			->setTitle('Horaires des piscines municipales en été')
+			->setDescription('Scrutin ouvert dont la date de clôture va expirer avant la soumission d\'un vote tardif.')
+			->setStatus(Thematic::STATUS_OPEN)
+			->setVotingEndsAt(new \DateTimeImmutable('+2 days'))
+			->setAuthor($author)
+			->addVoteOption($opt1)
+			->addVoteOption($opt2);
+
+		$batchThematic = (new Thematic())
+			->setTitle('Réaménagement de la place du marché')
+			->setDescription('Second scrutin ouvert déjà expiré pour vérifier la clôture en lot via evaluateAllExpired.')
+			->setStatus(Thematic::STATUS_OPEN)
+			->setVotingEndsAt(new \DateTimeImmutable('-2 hours'))
+			->setAuthor($author)
+			->addVoteOption(new VoteOption('Piétonnisation'))
+			->addVoteOption(new VoteOption('Halle couverte'));
+
+		$em->persist($thematic);
+		$em->persist($batchThematic);
+		$em->flush();
+
+		// Récupère le jeton CSRF du scrutin tant qu'il est ouvert
+		$client->loginUser($lateVoter);
+		$crawler = $client->request('GET', '/thematiques/' . $thematic->getId());
+		self::assertResponseIsSuccessful();
+		$token = $crawler->filter('#poll-form input[name="_token"]')->attr('value');
+
+		// Fait expirer le scrutin avant le POST
+		/** @var EntityManagerInterface $em */
+		$em = static::getContainer()->get(EntityManagerInterface::class);
+		$managed = $em->getRepository(Thematic::class)->find($thematic->getId());
+		self::assertNotNull($managed);
+		$managed->setVotingEndsAt(new \DateTimeImmutable('-1 hour'));
+		$em->flush();
+
+		$client->request('POST', '/thematiques/' . $thematic->getId() . '/vote', [
+			'_token' => $token,
+			'options' => [(string) $opt1->getId()],
+		]);
+		self::assertResponseRedirects('/thematiques/' . $thematic->getId());
+
+		/** @var EntityManagerInterface $em */
+		$em = static::getContainer()->get(EntityManagerInterface::class);
+		$em->clear();
+		$closed = $em->getRepository(Thematic::class)->find($thematic->getId());
+		self::assertNotNull($closed);
+		self::assertSame(Thematic::STATUS_CLOSED, $closed->getStatus());
+		self::assertSame(0, $closed->getTotalPollVotesCount());
+
+		// Vérifie la clôture en lot via evaluateAllExpired() et le filtre ?status=closed
+		/** @var ThematicValidationService $validationService */
+		$validationService = static::getContainer()->get(ThematicValidationService::class);
+		self::assertSame(1, $validationService->evaluateAllExpired());
+
+		$em->clear();
+		$batchClosed = $em->getRepository(Thematic::class)->find($batchThematic->getId());
+		self::assertNotNull($batchClosed);
+		self::assertSame(Thematic::STATUS_CLOSED, $batchClosed->getStatus());
+
+		$client->request('GET', '/?status=closed');
+		self::assertResponseIsSuccessful();
+		self::assertSelectorTextContains('#themes-grid', 'Horaires des piscines municipales en été');
+		self::assertSelectorTextContains('#themes-grid', 'Réaménagement de la place du marché');
 	}
 }

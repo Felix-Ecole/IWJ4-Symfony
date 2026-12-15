@@ -37,7 +37,7 @@ class ThematicController extends AbstractController
 		$validationService->evaluateAllExpired();
 
 		$status = (string) $request->query->get('status', 'all');
-		if (!in_array($status, ['all', 'validation', 'open'], true)) {
+		if (!in_array($status, ['all', 'validation', 'open', 'closed'], true)) {
 			$status = 'all';
 		}
 

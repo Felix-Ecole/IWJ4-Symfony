@@ -17,41 +17,57 @@ class ThematicValidationService
 	}
 
 	/**
-	 * Évalue une thématique en phase de validation communautaire si la période d'une semaine est échue.
+	 * Évalue une thématique en phase de validation (7 jours) ou de scrutin ouvert (30 jours) si l'échéance est dépassée.
 	 */
 	public function evaluate(Thematic $thematic, ?\DateTimeImmutable $now = null): bool
 	{
-		if (!$thematic->isInValidation()) {
-			return false;
-		}
-
 		$now ??= new \DateTimeImmutable();
-		if ($thematic->getValidationEndsAt() > $now) {
-			return false;
+
+		if ($thematic->isInValidation()) {
+			if ($thematic->getValidationEndsAt() > $now) {
+				return false;
+			}
+
+			$upVotes = $thematic->getUpVotesCount();
+			$downVotes = $thematic->getDownVotesCount();
+
+			if ($upVotes > $downVotes) {
+				$thematic->setStatus(Thematic::STATUS_OPEN);
+				$thematic->setVotingEndsAt($now->modify('+30 days'));
+			} else {
+				$thematic->setStatus(Thematic::STATUS_CLOSED);
+			}
+
+			$thematic->setUpdatedAt($now);
+
+			return true;
 		}
 
-		$upVotes = $thematic->getUpVotesCount();
-		$downVotes = $thematic->getDownVotesCount();
+		if ($thematic->isOpen()) {
+			$votingEndsAt = $thematic->getVotingEndsAt();
+			if ($votingEndsAt === null || $votingEndsAt > $now) {
+				return false;
+			}
 
-		if ($upVotes > $downVotes) {
-			$thematic->setStatus(Thematic::STATUS_OPEN);
-			$thematic->setVotingEndsAt($now->modify('+30 days'));
-		} else {
 			$thematic->setStatus(Thematic::STATUS_CLOSED);
+			$thematic->setUpdatedAt($now);
+
+			return true;
 		}
 
-		$thematic->setUpdatedAt($now);
-
-		return true;
+		return false;
 	}
 
 	/**
-	 * Traite toutes les thématiques dont la période de validation communautaire est terminée.
+	 * Traite toutes les thématiques dont la période de validation ou de scrutin est terminée.
 	 */
 	public function evaluateAllExpired(?\DateTimeImmutable $now = null): int
 	{
 		$now ??= new \DateTimeImmutable();
-		$expired = $this->thematicRepository->findExpiredValidations($now);
+		$expired = [
+			...$this->thematicRepository->findExpiredValidations($now),
+			...$this->thematicRepository->findExpiredOpenVotings($now),
+		];
 		$updated = 0;
 
 		foreach ($expired as $thematic) {
