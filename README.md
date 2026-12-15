@@ -53,7 +53,7 @@ docker compose exec app php bin/console lint:yaml config
 ## Fonctionnalités principales
 
 1. **Thématiques & Options de vote (CRUD complet + Upload Symfony) :**
-   - Consultation et filtrage par statut (`Toutes`, `En validation`, `Ouvertes au vote`).
+   - Consultation et filtrage par statut (`Toutes`, `En validation`, `Ouvertes au vote`, `Clôturées`).
    - Création avec options de vote dynamiques (`CollectionType`) et upload d'image sécurisé (`PNG`/`JPG` <= 5 Mo via `UploadedFile`, `SluggerInterface` et contrainte `#[Assert\Image]`).
    - Édition et suppression protégées par `ThematicVoter` (auteur ou `ROLE_ADMIN`) et jeton CSRF.
 2. **Validation communautaire & Votes à choix multiples :**
@@ -99,11 +99,11 @@ docker compose down
    docker compose up -d --build
    docker compose exec app php bin/console doctrine:migrations:migrate --no-interaction
    ```
-   *(Optionnel, uniquement pour une démo)* Charger les données d'exemple :
+   *(Optionnel, uniquement en environnement `dev` pour une démo ; `DoctrineFixturesBundle` n'est pas chargé en `prod`)* :
    ```bash
-   docker compose exec app php bin/console doctrine:fixtures:load --no-interaction
+   docker compose exec app php bin/console doctrine:fixtures:load --env=dev --no-interaction
    ```
 
 ## CI/CD : Image Docker (GitHub Actions)
 
-Le workflow [.github/workflows/docker-image.yml](.github/workflows/docker-image.yml) construit automatiquement l'image Docker à chaque push sur `main` ou tag `v*` et la publie sur **GitHub Container Registry (`ghcr.io`)** grâce au `GITHUB_TOKEN` natif.
+Le workflow [.github/workflows/docker-image.yml](.github/workflows/docker-image.yml) construit nativement l'image Docker multi-architecture (`linux/amd64` et `linux/arm64` sans QEMU) à chaque push sur `main`, tag `v*` ou déclenchement manuel (`workflow_dispatch`), puis publie le manifeste sur **GitHub Container Registry (`ghcr.io`)** grâce au `GITHUB_TOKEN` natif.
