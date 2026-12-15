@@ -15,6 +15,7 @@ services:
     environment:
       APP_ENV: "${APP_ENV:-dev}"
       APP_SECRET: "${APP_SECRET:-agoravote_dev_secret_change_me_in_prod}"
+      DEFAULT_URI: "${DEFAULT_URI:-http://localhost}"
       DATABASE_URL: "postgresql://agoravote:agoravote@database:5432/agoravote?serverVersion=16&charset=utf8"
     volumes:
       - .:/app

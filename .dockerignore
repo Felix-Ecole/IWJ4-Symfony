@@ -1,0 +1,11 @@
+.git
+.env.local
+.env.local.php
+.env.*.local
+var/
+vendor/
+robots/
+.phpunit.cache/
+*.zip
+public/uploads/thematics/*
+!public/uploads/thematics/.gitkeep

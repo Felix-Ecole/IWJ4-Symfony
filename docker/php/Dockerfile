@@ -29,7 +29,7 @@ RUN wget -qO- https://get.symfony.com/cli/installer | bash -s -- --install-dir=/
 
 # Configuration PHP adaptée aux uploads d'images (<= 5 Mo)
 COPY docker/php/conf.d/app.ini /usr/local/etc/php/conf.d/app.ini
-COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
+COPY docker/frankenphp/Caddyfile /etc/frankenphp/Caddyfile
 
 WORKDIR /app
 
